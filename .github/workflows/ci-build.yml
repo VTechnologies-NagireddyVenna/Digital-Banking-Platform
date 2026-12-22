@@ -1,0 +1,191 @@
+# Name of the CI workflow displayed in GitHub Actions
+name: CI - Application Build
+
+# Allows us to trigger the pipeline manually from GitHub Actions
+on:
+  workflow_dispatch:
+
+# Provides read-only access to the GitHub repository
+permissions:
+  contents: read
+
+# Global environment variables used across all jobs
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+
+  # ==================================================
+  # JOB 1: APPLICATION TESTING
+  # ==================================================
+
+  test:
+    name: Application Testing
+
+    # Creates a temporary Ubuntu runner for executing the job
+    runs-on: ubuntu-latest
+
+    # Starts a temporary PostgreSQL container for application testing
+    services:
+      postgres:
+
+        # Uses the official PostgreSQL Docker image
+        image: postgres:16-alpine
+
+        # Configures the temporary test database
+        env:
+          POSTGRES_DB: banking
+          POSTGRES_USER: banking
+          POSTGRES_PASSWORD: banking
+
+        # Exposes the PostgreSQL port to the GitHub Actions runner
+        ports:
+          - "5432:5432"
+
+        # Checks whether PostgreSQL is ready to accept connections
+        options: >-
+          --health-cmd "pg_isready -U banking"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Django application configuration for testing only
+    # These are temporary CI values, not production credentials
+    env:
+      DJANGO_SECRET_KEY: ci-only-key
+      DB_HOST: localhost
+      DB_NAME: banking
+      DB_USER: banking
+      DB_PASSWORD: banking
+
+    steps:
+
+      # Step 1: Downloads application source code from GitHub
+      - name: Checkout Source Code
+        uses: actions/checkout@v7
+
+      # Step 2: Installs and configures Python on the Ubuntu runner
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Step 3: Installs application dependencies and Ruff linting tool
+      - name: Install Dependencies
+        run: pip install -r requirements.txt ruff==0.17.8
+
+      # Step 4: Checks Python code quality and coding standards
+      - name: Code Quality Check
+        run: ruff check .
+
+      # Step 5: Checks whether any database migration files are missing
+      # This command does not create migration files
+      - name: Database Migration Check
+        run: python manage.py makemigrations --check --dry-run
+
+      # Step 6: Validates Django application settings and configuration
+      - name: Django System Check
+        run: python manage.py check
+
+      # Step 7: Executes automated application unit tests
+      # Tests use the temporary PostgreSQL database
+      - name: Execute Unit Tests
+        run: python manage.py test --verbosity 2
+
+
+  # ==================================================
+  # JOB 2: APPLICATION BUILD AND DOCKER PACKAGING
+  # ==================================================
+
+  build:
+    name: Application and Docker Build
+
+    # Starts the build job only after the test job succeeds
+    needs: test
+
+    # Creates a new Ubuntu runner for the build process
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: Downloads application source code for the build job
+      - name: Checkout Source Code
+        uses: actions/checkout@v7
+
+      # Step 2: Configures the required Python version
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Step 3: Reads the application version from __init__.py
+      # Combines the version and Git commit ID to generate a unique tag
+      # Example: 1.0.0-a1b2c3d
+      - name: Generate Version
+        id: meta
+        run: |
+          version=$(sed -n "s/^__version__ = '\(.*\)'/\1/p" banking_system/__init__.py)
+          test -n "$version"
+          tag="$version-${GITHUB_SHA::7}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # Step 4: Installs the Python build tool and packages the application
+      # Generates Wheel (.whl) and Source Distribution (.tar.gz)
+      # Generated packages are stored in the dist directory
+      - name: Build Python Package
+        run: |
+          pip install build==1.6.1
+          python -m build
+          ls -lh dist/
+
+      # Step 5: Uploads the generated Python packages to GitHub Artifacts
+      # Artifacts will be retained for 7 days
+      - name: Upload Python Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: banking-package-${{ steps.meta.outputs.tag }}
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+      # Step 6: Builds the Django banking application Docker image
+      # Uses the Dockerfile available in the repository root directory
+      # Adds the application version and Git commit information
+      - name: Build Banking Application Image
+        run: |
+          docker build \
+            --build-arg APP_VERSION=${{ steps.meta.outputs.tag }} \
+            --build-arg GIT_SHA=$GITHUB_SHA \
+            -t banking-web:${{ steps.meta.outputs.tag }} .
+
+      # Step 7: Builds the Nginx reverse proxy Docker image
+      # Uses the Dockerfile available inside the nginx directory
+      - name: Build Nginx Image
+        run: |
+          docker build \
+            --build-arg APP_VERSION=${{ steps.meta.outputs.tag }} \
+            --build-arg GIT_SHA=$GITHUB_SHA \
+            -t banking-nginx:${{ steps.meta.outputs.tag }} nginx
+
+      # Step 8: Lists the Docker images available on the build runner
+      - name: Verify Docker Images
+        run: docker images
+
+      # Step 9: Exports both Docker images into a compressed archive
+      # This allows us to preserve images without a container registry
+      - name: Save Docker Images
+        run: |
+          docker save \
+            banking-web:${{ steps.meta.outputs.tag }} \
+            banking-nginx:${{ steps.meta.outputs.tag }} \
+            | gzip > banking-images.tar.gz
+
+      # Step 10: Uploads the Docker image archive to GitHub Artifacts
+      # Images can be downloaded and loaded later for deployment
+      - name: Upload Docker Image Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: banking-images-${{ steps.meta.outputs.tag }}
+          path: banking-images.tar.gz
+          retention-days: 7
+          if-no-files-found: error
