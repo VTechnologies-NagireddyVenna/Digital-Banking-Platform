@@ -1,11 +1,98 @@
-<footer class="footer bg-gray-200 relative pt-1 border-b-2 mt-10">
-    <div class="container mx-auto px-6">
-        <div class="mt-5 flex flex-col items-center">
-            <div class="sm:w-2/3 text-center py-6">
-                <p class="text-md text-gray-900 font-bold mb-2">
-                    © 2020 by <a href="https://github.com/saadmk11" target="_blank">saadmk11</a>
-                </p>
+<style>
+
+    /* Footer Styling */
+
+    .helvetra-footer {
+        background: #061324;
+        color: #c3d1e2;
+        padding: 28px 5%;
+        border-top: 1px solid rgba(24, 227, 207, 0.2);
+    }
+
+    .helvetra-footer-container {
+        max-width: 1440px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .helvetra-footer-brand {
+        color: #18e3cf;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .helvetra-footer-text {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .helvetra-footer-link {
+        color: #18e3cf;
+        text-decoration: none;
+    }
+
+    .helvetra-footer-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Mobile Responsive Footer */
+
+    @media (max-width: 768px) {
+
+        .helvetra-footer-container {
+            flex-direction: column;
+            text-align: center;
+        }
+
+    }
+
+</style>
+
+<footer class="helvetra-footer">
+
+    <div class="helvetra-footer-container">
+
+        <!-- Bank Branding -->
+
+        <div>
+
+            <div class="helvetra-footer-brand">
+                Helvetra Bank
             </div>
+
+            <p class="helvetra-footer-text">
+                Your money. Your goals. Your future.
+            </p>
+
         </div>
+
+        <!-- Project Information -->
+
+        <div class="helvetra-footer-text">
+
+            <p>
+                Helvetra Bank | Digital Banking Demo
+            </p>
+
+            <p>
+
+                Based on the open-source banking system by
+
+                <a href="https://github.com/saadmk11"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="helvetra-footer-link">
+                    saadmk11
+                </a>
+
+            </p>
+
+        </div>
+
     </div>
+
 </footer>

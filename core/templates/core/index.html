@@ -1,24 +1,317 @@
 {% extends 'core/base.html' %}
+{% load static %}
 
-{% block head_title %}Banking System{% endblock %}
+{% block head_title %}Helvetra Bank | Digital Banking{% endblock %}
+
+{% block page_container_class %}w-full{% endblock %}
 
 {% block content %}
-    <div class="container mx-auto flex flex-col md:flex-row items-center my-12 md:my-24">
-        <!--Left Col-->
-        <div class="flex flex-col w-full lg:w-1/2 justify-center items-start pt-12 pb-24 px-6">
-            <h1 class="font-bold text-4xl my-4">Banking System</h1>
-            <p class="leading-normal mb-4">
-                This is an Example web application created using django.
-                You can find the sourse code on <a href="https://github.com/saadmk11/banking-system">GitHub</a>
+
+<style>
+
+    /* Main Hero Background */
+
+    .bank-hero {
+        background: radial-gradient(
+            ellipse at 80% 50%,
+            #07575c 0%,
+            #0b2339 40%,
+            #061324 75%
+        );
+        color: white;
+        min-height: 580px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        padding: 60px 6%;
+    }
+
+    /* Main Container */
+
+    .bank-container {
+        width: 100%;
+        max-width: 1440px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 40px;
+    }
+
+    /* Left Section */
+
+    .bank-content {
+        flex: 1;
+        animation: bankFadeIn 1s ease-out;
+    }
+
+    /* Welcome Heading */
+
+    .bank-title {
+        font-size: clamp(36px, 4.5vw, 65px);
+        font-weight: 800;
+        line-height: 1.15;
+        margin-bottom: 24px;
+    }
+
+    .bank-name {
+        display: block;
+        color: #18e3cf;
+    }
+
+    /* Tagline */
+
+    .bank-tagline {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    /* Banking Description */
+
+    .bank-description {
+        color: #d5e1ee;
+        font-size: 18px;
+        line-height: 1.7;
+        max-width: 540px;
+        margin-bottom: 32px;
+    }
+
+    /* Login and Registration Buttons */
+
+    .bank-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .bank-btn {
+        display: inline-block;
+        padding: 14px 28px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .bank-register {
+        background: #18e3cf;
+        color: #061324;
+        border: 2px solid #18e3cf;
+    }
+
+    .bank-login {
+        border: 2px solid #18e3cf;
+        color: white;
+    }
+
+    .bank-btn:hover {
+        transform: translateY(-3px);
+        background: #8af5e9;
+        color: #061324;
+    }
+
+    /* Right Section - Banking Hero Image */
+
+    .bank-visual {
+        flex: 1;
+        text-align: center;
+    }
+
+    .bank-visual img {
+        width: 100%;
+        max-width: 560px;
+        height: auto;
+        margin: auto;
+        animation: bankFloat 5s ease-in-out infinite;
+    }
+
+    /* Banking Features Section */
+
+    .bank-features {
+        background: #ffffff;
+        color: #0b2339;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 30px 5%;
+        gap: 20px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    /* Demo Application Information */
+
+    .bank-demo-note {
+        color: #c3d1e2;
+        margin-top: 24px;
+        font-size: 13px;
+    }
+
+    /* Welcome Text Animation */
+
+    @keyframes bankFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Floating Image Animation */
+
+    @keyframes bankFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Mobile Responsive Design */
+
+    @media (max-width: 768px) {
+
+        .bank-container {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .bank-buttons {
+            justify-content: center;
+        }
+
+        .bank-description {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .bank-hero {
+            padding: 40px 20px;
+        }
+
+        .bank-features {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Accessibility - Reduced Motion */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .bank-content,
+        .bank-visual img {
+            animation: none;
+        }
+    }
+
+</style>
+
+
+<!-- Main Banking Hero Section -->
+
+<section class="bank-hero">
+
+    <div class="bank-container">
+
+        <!-- Left Section - Welcome Message -->
+
+        <div class="bank-content">
+
+            <h1 class="bank-title">
+
+                Welcome to
+
+                <span class="bank-name">
+                    Helvetra Bank
+                </span>
+
+            </h1>
+
+            <!-- Banking Tagline -->
+
+            <p class="bank-tagline">
+                Your money. Your goals. Your future.
             </p>
-            <div>
-            <a href="{% url 'accounts:user_registration' %}" class="bg-transparent hover:bg-gray-800 text-gray-800 hover:text-white rounded shadow hover:shadow-lg py-2 px-4 border border-gray-900 hover:border-transparent">Register</a>
-            <a href="https://github.com/saadmk11/banking-system" class="bg-transparent hover:bg-gray-800 text-gray-800 hover:text-white rounded shadow hover:shadow-lg py-2 px-4 border border-gray-900 hover:border-transparent">GitHub</a>
+
+            <!-- Banking Description -->
+
+            <p class="bank-description">
+
+                Manage your accounts, make deposits,
+                withdraw funds and track your
+                transactions with ease.
+
+            </p>
+
+            <!-- Login and Registration Buttons -->
+
+            <div class="bank-buttons">
+
+                <a href="{% url 'accounts:user_registration' %}"
+                   class="bank-btn bank-register">
+
+                    Create an account
+
+                </a>
+
+                <a href="{% url 'accounts:user_login' %}"
+                   class="bank-btn bank-login">
+
+                    Login
+
+                </a>
+
             </div>
+
+            <!-- Demo Application Notice -->
+
+            <p class="bank-demo-note">
+
+                Educational banking demo.
+                No real banking transactions.
+
+            </p>
+
         </div>
-        <!--Right Col-->
-        <div class="w-full lg:w-1/2 lg:py-6 text-center">
-            <h1 style="font-size: 12rem" class="font-black text-gray-800">$$$</h1>
+
+        <!-- Right Section - Banking Image -->
+
+        <div class="bank-visual">
+
+            <img
+                src="{% static 'core/images/banking-hero.png' %}"
+                alt="Helvetra Bank digital banking illustration"
+            >
+
         </div>
+
     </div>
+
+</section>
+
+
+<!-- Banking Features Section -->
+
+<section class="bank-features">
+
+    <div>
+        Account Management
+    </div>
+
+    <div>
+        Deposits &amp; Withdrawals
+    </div>
+
+    <div>
+        Transaction History
+    </div>
+
+</section>
+
 {% endblock %}

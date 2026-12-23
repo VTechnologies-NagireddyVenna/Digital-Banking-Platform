@@ -1,15 +1,23 @@
+# Python Build System Configuration
+
 [build-system]
 requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
+
+# Application Package Configuration
+
 [project]
 name = "banking-system"
 dynamic = ["version"]
-description = "Online banking portal built with Django (deposits, withdrawals, statements, interest)"
+description = "Helvetra Bank - Digital Banking Platform built with Django"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
+
+# Application Dependencies
+
 dependencies = [
     "Django>=5.2,<5.3",
     "celery[redis]>=5.4",
@@ -22,19 +30,40 @@ dependencies = [
 ]
 
 
+# Read Application Version from Python Source Code
 
 [tool.setuptools.dynamic]
 version = { attr = "banking_system.__version__" }
 
+
+# Identify Python Packages to Include in the Build
+
 [tool.setuptools.packages.find]
-include = ["banking_system*", "accounts*", "core*", "transactions*"]
+include = [
+    "banking_system*",
+    "accounts*",
+    "core*",
+    "transactions*"
+]
+
+
+# Include HTML Templates and Static Files in Python Package
 
 [tool.setuptools.package-data]
-core = ["templates/**/*.html"]
+core = [
+    "templates/**/*.html",
+    "static/core/images/*.png"
+]
+
+
+# Ruff Code Quality Configuration
 
 [tool.ruff]
 line-length = 100
 extend-exclude = ["*/migrations/*"]
+
+
+# Ruff Linting Rules
 
 [tool.ruff.lint]
 select = ["E", "F"]

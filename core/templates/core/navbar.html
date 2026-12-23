@@ -1,36 +1,162 @@
-<nav class="flex items-center justify-between flex-wrap bg-gray-800 p-6">
-    <div class="flex items-center flex-shrink-0 text-white mr-6">
-        <span class="font-semibold text-xl tracking-tight">Banking System</span>
-    </div>
-    <div class="block lg:hidden">
-        <button class="flex items-center px-3 py-2 border rounded text-white border-white-400 hover:text-white hover:border-white">
-            <svg class="fill-current h-3 w-3" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><title>Menu</title><path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"/></svg>
-        </button>
-    </div>
-    <div class="w-full block flex-grow lg:flex lg:items-center lg:w-auto">
+<style>
+    .helvetra-nav {
+        background: #061324;
+        padding: 20px 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        border-bottom: 1px solid rgba(24, 227, 207, 0.2);
+    }
+
+    .helvetra-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+    }
+
+    .helvetra-logo {
+        width: 45px;
+        height: 35px;
+        background: #18e3cf;
+        clip-path: polygon(
+            0 100%, 30% 35%, 42% 58%,
+            65% 0, 100% 100%, 65% 35%,
+            42% 85%, 30% 65%
+        );
+        flex-shrink: 0;
+    }
+
+    .helvetra-brand-name {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .helvetra-subtitle {
+        color: #18e3cf;
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .helvetra-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .helvetra-link {
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .helvetra-link:hover {
+        color: #18e3cf;
+    }
+
+    .helvetra-btn {
+        display: inline-block;
+        padding: 10px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        border: 1px solid #18e3cf;
+        color: white;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .helvetra-primary {
+        background: #18e3cf;
+        color: #061324;
+    }
+
+    .helvetra-btn:hover {
+        background: #8af5e9;
+        color: #061324;
+    }
+
+    @media (max-width: 768px) {
+        .helvetra-nav {
+            justify-content: center;
+        }
+
+        .helvetra-links {
+            justify-content: center;
+        }
+    }
+</style>
+
+<nav class="helvetra-nav">
+
+    <!-- Helvetra Bank Branding -->
+
+    <a href="/" class="helvetra-brand">
+
+        <div class="helvetra-logo" aria-hidden="true"></div>
+
+        <div>
+            <div class="helvetra-brand-name">
+                Helvetra Bank
+            </div>
+
+            <div class="helvetra-subtitle">
+                Digital Banking
+            </div>
+        </div>
+
+    </a>
+
+    <!-- Navigation Links -->
+
+    <div class="helvetra-links">
+
         {% if request.user.is_authenticated %}
-            <div class="text-md lg:flex-grow">
-                <a href="{% url 'transactions:transaction_report' %}" class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-white mr-4">
-                    Transaction Report
-                </a>
-                <a href="{% url 'transactions:deposit_money' %}" class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-white mr-4">
-                    Deposit
-                </a>
-                <a href="{% url 'transactions:withdraw_money' %}" class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-white">
-                    Withdraw
-                </a>
-            </div>
-            <div>
-                <a href="{% url 'accounts:user_logout' %}" class="inline-block font-medium text-sm px-4 py-2 leading-none border rounded text-white border-white hover:border-transparent hover:text-gray-800 hover:bg-white mt-4 lg:mt-0">Logout</a>
-            </div>
+
+            <!-- Authenticated User Navigation -->
+
+            <a href="{% url 'transactions:transaction_report' %}"
+               class="helvetra-link">
+                Transaction Report
+            </a>
+
+            <a href="{% url 'transactions:deposit_money' %}"
+               class="helvetra-link">
+                Deposit
+            </a>
+
+            <a href="{% url 'transactions:withdraw_money' %}"
+               class="helvetra-link">
+                Withdraw
+            </a>
+
+            <a href="{% url 'accounts:user_logout' %}"
+               class="helvetra-btn">
+                Logout
+            </a>
+
         {% else %}
-            <div class="text-md lg:flex-grow"></div>
-            <div>
-                <a href="{% url 'accounts:user_login' %}" class="mr-2 inline-block font-medium text-sm px-4 py-2 leading-none border rounded text-white border-white hover:border-transparent hover:text-gray-800 hover:bg-white mt-4 lg:mt-0">Login</a>
-            </div>
-            <div>
-                <a href="{% url 'accounts:user_registration' %}" class="inline-block font-medium text-sm px-4 py-2 leading-none border rounded text-white border-white hover:border-transparent hover:text-gray-800 hover:bg-white mt-4 lg:mt-0">Register</a>
-            </div>
+
+            <!-- Guest User Navigation -->
+
+            <a href="{% url 'accounts:user_login' %}"
+               class="helvetra-btn">
+                Login
+            </a>
+
+            <a href="{% url 'accounts:user_registration' %}"
+               class="helvetra-btn helvetra-primary">
+                Register
+            </a>
+
         {% endif %}
+
     </div>
+
 </nav>
