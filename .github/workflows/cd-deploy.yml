@@ -1,0 +1,145 @@
+# Standalone CD pipeline for deploying existing Docker images
+name: CD - Application Deployment
+
+# Allows manual deployment by selecting an image version
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image version to deploy"
+        required: true
+        default: "1.0.0-1427710"
+        type: string
+
+permissions:
+  contents: read
+
+# Prevents simultaneous deployments to the banking server
+concurrency:
+  group: banking-deployment
+  cancel-in-progress: false
+
+env:
+  REGISTRY: cedockerce
+  IMAGE_TAG: ${{ inputs.image_tag }}
+  DEPLOY_DIR: /opt/banking
+
+jobs:
+
+  deploy:
+    name: Deploy Digital Banking Platform
+
+    # Executes deployment on our Ubuntu VirtualBox server
+    runs-on: [self-hosted, Linux, X64, banking-deploy]
+
+    steps:
+
+      # Step 1: Downloads repository deployment configuration
+      - name: Checkout Source Code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Step 2: Verifies Docker and Docker Compose availability
+      - name: Verify Deployment Environment
+        run: |
+          docker --version
+          docker compose version
+          docker info > /dev/null
+
+      # Step 3: Copies Docker Compose configuration to the server
+      - name: Prepare Deployment Directory
+        run: |
+          cp docker-compose.yml "$DEPLOY_DIR/"
+
+      # Step 4: Creates the application environment configuration
+      # Sensitive values are retrieved from GitHub Secrets
+      - name: Configure Application Environment
+        env:
+          DJANGO_KEY: ${{ secrets.BANKING_DJANGO_SECRET_KEY }}
+          DB_PASSWORD: ${{ secrets.BANKING_DB_PASSWORD }}
+          VM_IP: ${{ vars.BANKING_VM_IP }}
+        run: |
+          test -n "$DJANGO_KEY"
+          test -n "$DB_PASSWORD"
+          test -n "$VM_IP"
+          umask 077
+
+          cat > "$DEPLOY_DIR/.env" <<EOF
+          REGISTRY=$REGISTRY
+          IMAGE_TAG=$IMAGE_TAG
+          HTTP_PORT=80
+          LOG_LEVEL=INFO
+          WEB_CONCURRENCY=2
+          DJANGO_DEBUG=false
+          DJANGO_SECRET_KEY=$DJANGO_KEY
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,$VM_IP
+          DJANGO_CSRF_TRUSTED_ORIGINS=http://$VM_IP
+          POSTGRES_DB=banking
+          POSTGRES_USER=banking
+          POSTGRES_PASSWORD=$DB_PASSWORD
+          DB_HOST=db
+          DB_PORT=5432
+          DB_NAME=banking
+          DB_USER=banking
+          DB_PASSWORD=$DB_PASSWORD
+          REDIS_URL=redis://redis:6379/0
+          EOF
+
+          chmod 600 "$DEPLOY_DIR/.env"
+
+      # Step 5: Validates Docker Compose configuration
+      - name: Validate Docker Compose
+        working-directory: /opt/banking
+        run: docker compose config --quiet
+
+      # Step 6: Pulls versioned application images from Docker Hub
+      - name: Pull Application Images
+        run: |
+          docker pull "$REGISTRY/banking-web:$IMAGE_TAG"
+          docker pull "$REGISTRY/banking-nginx:$IMAGE_TAG"
+
+      # Step 7: Pulls PostgreSQL and Redis images
+      - name: Pull Database and Redis Images
+        working-directory: /opt/banking
+        run: docker compose pull db redis
+
+      # Step 8: Deploys all six containers without rebuilding images
+      # Waits for containers to become healthy or running
+      - name: Deploy Application
+        working-directory: /opt/banking
+        run: |
+          docker compose up -d --no-build --pull never \
+            --wait --wait-timeout 180
+
+      # Step 9: Verifies container status
+      - name: Verify Containers
+        working-directory: /opt/banking
+        run: docker compose ps --all
+
+      # Step 10: Validates application availability through Nginx
+      - name: Application Health Check
+        run: |
+          curl --fail --silent --show-error \
+            --retry 10 --retry-all-errors --retry-delay 5 \
+            http://localhost/health/ | python3 -c '
+          import json, sys
+          result = json.load(sys.stdin)
+          print(result)
+          assert result["status"] == "ok"
+          assert result["database"] == "up"
+          '
+
+      # Step 11: Displays deployment information
+      - name: Deployment Summary
+        env:
+          VM_IP: ${{ vars.BANKING_VM_IP }}
+        run: |
+          echo "Image version: $IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "Application URL: http://$VM_IP" >> "$GITHUB_STEP_SUMMARY"
+
+      # Displays container status if deployment fails
+      - name: Deployment Troubleshooting
+        if: failure()
+        working-directory: /opt/banking
+        run: docker compose ps --all || true
